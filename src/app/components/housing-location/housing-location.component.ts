@@ -1,43 +1,39 @@
-// Importa os decoradores e módulos necessários do Angular
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { HousingLocation } from '../../interfaces/housingLocation';
 import { RouterLink } from '@angular/router';
 
-// Decora a classe 'HousingLocationComponent' como um componente Angular
 @Component({
-  // Seletor CSS para incorporar o componente no HTML
   selector: 'app-housing-location',
-  // Propriedade 'standalone' definida como verdadeira (opcional)
   standalone: true,
-  // Módulos importados para uso no componente
-  imports: [CommonModule, RouterLink],
-  // Template HTML associado ao componente
+  imports: [RouterLink],
   template: `
-    <!-- Seção contendo os detalhes da localização de habitação -->
-    <section class="listing">
-      <!-- Foto da localização de habitação -->
+    <article class="listing">
       <img
         class="listing-photo"
         [src]="housingLocation.photo"
-        alt="Exterior photo of {{ housingLocation.name }}"
+        [alt]="'Exterior of ' + housingLocation.name"
       />
-      <!-- Título da localização de habitação -->
       <h2 class="listing-heading">{{ housingLocation.name }}</h2>
-      <!-- Localização da localização de habitação (cidade, estado) -->
-      <p class="listing-location">
-        {{ housingLocation.city }}, {{ housingLocation.state }}
-      </p>
-      <!-- Link para detalhes da localização de habitação usando roteamento -->
-      <a [routerLink]="['/details', housingLocation.id]">Learn More</a>
-    </section>
+      <p class="listing-location">{{ housingLocation.city }}, {{ housingLocation.state }}</p>
+      <ul class="amenities">
+        <li>
+          {{ housingLocation.availableUnits }}
+          {{ housingLocation.availableUnits === 1 ? 'unit' : 'units' }} available
+        </li>
+        <li [class.is-missing]="!housingLocation.wifi">
+          {{ housingLocation.wifi ? 'Wi-Fi' : 'No Wi-Fi' }}
+        </li>
+        <li [class.is-missing]="!housingLocation.laundry">
+          {{ housingLocation.laundry ? 'Laundry' : 'No laundry' }}
+        </li>
+      </ul>
+      <a class="listing-link" [routerLink]="['/details', housingLocation.id]">
+        Learn more<span class="visually-hidden"> about {{ housingLocation.name }}</span>
+      </a>
+    </article>
   `,
-  // Folha de estilos associada ao componente
   styleUrl: './housing-location.component.css',
 })
-
-// Classe que representa o componente 'HousingLocationComponent'
 export class HousingLocationComponent {
-  // Propriedade de entrada 'housingLocation' do tipo 'HousingLocation'
-  @Input() housingLocation!: HousingLocation;
+  @Input({ required: true }) housingLocation!: HousingLocation;
 }

@@ -1,12 +1,27 @@
 :host {
-  --content-padding: 10px;
+  --content-padding: 16px;
 }
+
 header {
-  display: block;
-  height: 60px;
+  display: flex;
+  align-items: center;
+  min-height: 60px;
   padding: var(--content-padding);
-  box-shadow: 0px 5px 25px var(--shadow-color);
+  box-shadow: 0 5px 25px var(--shadow-color);
 }
+
+.brand-logo {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
 .content {
   padding: var(--content-padding);
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.content:focus {
+  outline: none;
 }
