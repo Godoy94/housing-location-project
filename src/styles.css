@@ -1,23 +1,85 @@
-/* You can add global styles to this file, and also import other style files */
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: 'Be Vietnam Pro', sans-serif;
+  color: #1c1b29;
+  line-height: 1.4;
 }
+
 :root {
-  --primary-color: #605DC8;
-  --secondary-color: #8B89E6;
+  --primary-color: #605dc8;
+  --secondary-color: #3f3c96;
   --accent-color: #e8e7fa;
-  --shadow-color: #E8E8E8;
+  --shadow-color: #e8e8e8;
+  --error-color: #8a1f11;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+button {
+  font-size: 1rem;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
 }
 
 button.primary {
-  padding: 10px;
   border: solid 1px var(--primary-color);
   background: var(--primary-color);
   color: white;
+}
+
+button.secondary {
+  border: solid 1px var(--primary-color);
+  background: white;
+  color: var(--primary-color);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 10;
+  background: var(--primary-color);
+  color: white;
+  padding: 8px 12px;
   border-radius: 8px;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

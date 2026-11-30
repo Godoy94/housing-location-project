@@ -1,112 +1,179 @@
-// Importa os decoradores e módulos necessários do Angular
-import { Component, inject, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HousingService } from '../../service/housing.service';
 import { HousingLocation } from '../../interfaces/housingLocation';
 
-// Decora a classe 'DetailsComponent' como um componente Angular
 @Component({
-  // Seletor CSS para incorporar o componente no HTML
   selector: 'app-details',
-  // Propriedade 'standalone' definida como verdadeira (opcional)
   standalone: true,
-  // Módulos importados para uso no componente
-  imports: [CommonModule, ReactiveFormsModule],
-  // Template HTML associado ao componente
+  imports: [ReactiveFormsModule, RouterLink],
   template: `
-    <!-- Artigo contendo detalhes da localização de habitação -->
-    <article>
-      <!-- Foto da localização de habitação -->
-      <img
-        class="listing-photo"
-        [src]="housingLocation?.photo"
-        alt="Exterior photo of {{ housingLocation?.name }}"
-      />
-      <!-- Seção de descrição da localização de habitação -->
-      <section class="listing-description">
-        <!-- Título da localização de habitação -->
-        <h2 class="listing-heading">{{ housingLocation?.name }}</h2>
-        <!-- Localização da localização de habitação (cidade, estado) -->
-        <p class="listing-location">
-          {{ housingLocation?.city }}, {{ housingLocation?.state }}
-        </p>
+    @if (loading) {
+      <p role="status">Loading home…</p>
+    } @else if (loadError) {
+      <section class="missing">
+        <h1>Could not load this home</h1>
+        <p>Refresh the page and try again.</p>
+        <a class="back-link" routerLink="/">Back to listings</a>
       </section>
-      <!-- Seção de características da localização de habitação -->
-      <section class="listing-features">
-        <!-- Título da seção -->
-        <h2 class="section-heading">About this housing location</h2>
-        <!-- Lista de características -->
-        <ul>
-          <li>Units available: {{ housingLocation?.availableUnits }}</li>
-          <li>Does this location have wifi: {{ housingLocation?.wifi }}</li>
-          <li>
-            Does this location have laundry: {{ housingLocation?.laundry }}
-          </li>
-        </ul>
-      </section>
-      <!-- Seção de aplicação para morar na localização -->
-      <section class="listing-apply">
-        <!-- Título da seção -->
-        <h2 class="section-heading">Apply now to live here</h2>
-        <!-- Formulário de inscrição -->
-        <form [formGroup]="applyForm" (submit)="submitApplication()">
-          <!-- Campos do formulário -->
-          <label for="first-name">First Name</label>
-          <input id="first-name" type="text" formControlName="firstName" />
+    } @else if (housingLocation) {
+      <article class="listing-detail">
+        <a class="back-link" routerLink="/">Back to listings</a>
+        <img
+          class="listing-photo"
+          [src]="housingLocation.photo"
+          [alt]="'Exterior of ' + housingLocation.name"
+        />
+        <section class="listing-description">
+          <h1 class="listing-heading">{{ housingLocation.name }}</h1>
+          <p class="listing-location">{{ housingLocation.city }}, {{ housingLocation.state }}</p>
+        </section>
+        <section class="listing-features" aria-labelledby="about-heading">
+          <h2 class="section-heading" id="about-heading">About this housing location</h2>
+          <ul>
+            <li>
+              {{ housingLocation.availableUnits }}
+              {{ housingLocation.availableUnits === 1 ? 'unit' : 'units' }} available
+            </li>
+            <li>Wi-Fi: {{ housingLocation.wifi ? 'Yes' : 'No' }}</li>
+            <li>Laundry: {{ housingLocation.laundry ? 'Yes' : 'No' }}</li>
+          </ul>
+        </section>
+        <section class="listing-apply" aria-labelledby="apply-heading">
+          <h2 class="section-heading" id="apply-heading">Apply now to live here</h2>
+          @if (submitted) {
+            <p class="confirmation" role="status">
+              Thanks, {{ submittedName }}. This demo recorded your application on this page only.
+              Nothing was sent to a server.
+            </p>
+          } @else {
+            <form [formGroup]="applyForm" (ngSubmit)="submitApplication()" novalidate>
+              <label for="first-name">First name</label>
+              <input
+                id="first-name"
+                type="text"
+                formControlName="firstName"
+                autocomplete="given-name"
+                required
+                [attr.aria-invalid]="fieldError('firstName') ? true : null"
+                [attr.aria-describedby]="fieldError('firstName') ? 'first-name-error' : null"
+              />
+              @if (fieldError('firstName'); as error) {
+                <p class="field-error" id="first-name-error">{{ error }}</p>
+              }
 
-          <label for="last-name">Last Name</label>
-          <input id="last-name" type="text" formControlName="lastName" />
+              <label for="last-name">Last name</label>
+              <input
+                id="last-name"
+                type="text"
+                formControlName="lastName"
+                autocomplete="family-name"
+                required
+                [attr.aria-invalid]="fieldError('lastName') ? true : null"
+                [attr.aria-describedby]="fieldError('lastName') ? 'last-name-error' : null"
+              />
+              @if (fieldError('lastName'); as error) {
+                <p class="field-error" id="last-name-error">{{ error }}</p>
+              }
 
-          <label for="email">Email</label>
-          <input id="email" type="email" formControlName="email" />
-          <!-- Botão de envio do formulário -->
-          <button type="submit" class="primary">Apply now</button>
-        </form>
+              <label for="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                required
+                [attr.aria-invalid]="fieldError('email') ? true : null"
+                [attr.aria-describedby]="fieldError('email') ? 'email-error' : null"
+              />
+              @if (fieldError('email'); as error) {
+                <p class="field-error" id="email-error">{{ error }}</p>
+              }
+
+              <button type="submit" class="primary">Apply now</button>
+            </form>
+          }
+        </section>
+      </article>
+    } @else {
+      <section class="missing">
+        <h1>Home not found</h1>
+        <p>That listing is not in the catalog.</p>
+        <a class="back-link" routerLink="/">Back to listings</a>
       </section>
-    </article>
+    }
   `,
-  // Folha de estilos associada ao componente
   styleUrl: './details.component.css',
 })
-
-// Classe que representa o componente 'DetailsComponent'
 export class DetailsComponent {
-  // Serviço de rota para acessar parâmetros da rota
-  route: ActivatedRoute = inject(ActivatedRoute);
-  // Instância do serviço 'HousingService' para obter dados
-  housingService = inject(HousingService);
-  // Informações da localização de habitação exibida
-  housingLocation: HousingLocation | undefined;
+  private readonly route = inject(ActivatedRoute);
+  private readonly housingService = inject(HousingService);
 
-  // Formulário de inscrição com campos 'firstName', 'lastName' e 'email'
+  housingLocation: HousingLocation | undefined;
+  loading = true;
+  loadError = false;
+  submitted = false;
+  submittedName = '';
+  private attemptedSubmit = false;
+
   applyForm = new FormGroup({
-    firstName: new FormControl(''),
-    lastName: new FormControl(''),
-    email: new FormControl(''),
+    firstName: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(80)],
+    }),
+    lastName: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(80)],
+    }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email, Validators.maxLength(120)],
+    }),
   });
 
-  // Construtor da classe 'DetailsComponent'
   constructor() {
-    // Obtém o ID da localização de habitação da rota
-    const housingLocationId = parseInt(this.route.snapshot.params['id'], 10);
-    // Chama o serviço para obter os detalhes da localização de habitação
+    const housingLocationId = Number(this.route.snapshot.paramMap.get('id'));
     this.housingService
       .getHousingLocationById(housingLocationId)
       .then((housingLocation) => {
-        // Atribui os detalhes obtidos à propriedade 'housingLocation'
         this.housingLocation = housingLocation;
+      })
+      .catch(() => {
+        this.loadError = true;
+      })
+      .finally(() => {
+        this.loading = false;
       });
   }
 
-  // Método para enviar a aplicação para morar na localização
-  submitApplication() {
-    // Chama o método 'submitApplication' do serviço com os valores do formulário
-    this.housingService.submitApplication(
-      this.applyForm.value.firstName ?? '',
-      this.applyForm.value.lastName ?? '',
-      this.applyForm.value.email ?? ''
-    );
+  fieldError(name: 'firstName' | 'lastName' | 'email'): string | null {
+    const control = this.applyForm.controls[name];
+    if (control.valid || !(control.touched || this.attemptedSubmit)) {
+      return null;
+    }
+    if (control.hasError('required')) {
+      return name === 'email' ? 'Enter an email address.' : 'Enter a name.';
+    }
+    if (control.hasError('email')) {
+      return 'Enter a valid email address.';
+    }
+    if (control.hasError('maxlength')) {
+      return 'This is too long.';
+    }
+    return 'Check this field.';
+  }
+
+  submitApplication(): void {
+    this.attemptedSubmit = true;
+    if (this.applyForm.invalid) {
+      this.applyForm.markAllAsTouched();
+      return;
+    }
+
+    const { firstName, lastName, email } = this.applyForm.getRawValue();
+    this.housingService.submitApplication(firstName, lastName, email);
+    this.submittedName = firstName;
+    this.submitted = true;
   }
 }
